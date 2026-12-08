@@ -1,0 +1,13 @@
+0.01%	Index Scan	est=515	act=499	cost=26.74	0.1ms	buffers=9
+0.1%	Index Scan	est=5159	act=4999	cost=215.62	0.5ms	buffers=63
+0.5%	Index Scan	est=25800	act=24999	cost=1045.44	2.5ms	buffers=305
+1%	Index Scan	est=51716	act=49999	cost=2089.77	5.1ms	buffers=607
+2%	Index Scan	est=106748	act=99999	cost=4308.4	9.5ms	buffers=1211
+3%	Index Scan	est=159738	act=149999	cost=6447.21	14.3ms	buffers=1814
+5%	Index Scan	est=265392	act=249999	cost=10704.28	22.6ms	buffers=3023
+7%	Index Scan	est=366417	act=349999	cost=14776.78	31.9ms	buffers=4231
+10%	Index Scan	est=517127	act=499999	cost=20854.99	45.1ms	buffers=6042
+15%	Index Scan	est=772619	act=749999	cost=31152.83	67.6ms	buffers=9062
+20%	Index Scan	est=1035773	act=999999	cost=41763.9	89.0ms	buffers=12081
+30%	Index Scan	est=1541470	act=1499999	cost=62151.84	134.6ms	buffers=18120
+50%	Index Scan	est=2528704	act=2499999	cost=101954.52	221.9ms	buffers=30198

@@ -1,0 +1,13 @@
+0.01%	Bitmap Heap Scan	est=503	act=494	cost=1864.26	0.9ms	buffers=494
+0.1%	Bitmap Heap Scan	est=5031	act=4905	cost=14659.71	6.0ms	buffers=4644
+0.5%	Bitmap Heap Scan	est=25151	act=24785	cost=41242.2	17.1ms	buffers=19287
+1%	Bitmap Heap Scan	est=50273	act=49891	cost=50106.13	26.5ms	buffers=30853
+2%	Bitmap Heap Scan	est=95794	act=99737	cost=49344.76	118.3ms	buffers=41497
+3%	Bitmap Heap Scan	est=145765	act=149601	cost=50709.6	112.4ms	buffers=45128
+5%	Bitmap Heap Scan	est=242843	act=249777	cost=53358.12	123.1ms	buffers=46819
+7%	Bitmap Heap Scan	est=342424	act=350403	cost=56075.59	136.1ms	buffers=47111
+10%	Bitmap Heap Scan	est=483673	act=499857	cost=59929.0	153.5ms	buffers=47296
+15%	Bitmap Heap Scan	est=734577	act=750387	cost=66773.07	179.3ms	buffers=47579
+20%	Bitmap Heap Scan	est=987319	act=1000244	cost=73670.95	198.6ms	buffers=47861
+30%	Bitmap Heap Scan	est=1487488	act=1500569	cost=87317.79	245.6ms	buffers=48426
+50%	Seq Scan	est=2498456	act=2498861	cost=115475.19	255.1ms	buffers=46729

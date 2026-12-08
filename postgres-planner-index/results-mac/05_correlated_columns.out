@@ -1,0 +1,227 @@
+SET
+psql:05_correlated_columns.sql:3: NOTICE:  table "customers" does not exist, skipping
+DROP TABLE
+SELECT 500000
+ALTER TABLE
+CREATE INDEX
+ANALYZE
+ANALYZE
+ city_rows | kr_rows | both_rows 
+-----------+---------+-----------
+     50315 |  478755 |     50315
+(1 row)
+
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=51345.76..51345.77 rows=1 width=8) (actual time=83.979..83.980 rows=1 loops=1)
+   Buffers: shared hit=12031 read=19573 written=15135
+   ->  Bitmap Heap Scan on orders  (cost=503.97..51335.18 rows=4233 width=0) (actual time=4.360..82.731 rows=50315 loops=1)
+         Recheck Cond: (city = 'city_kr_3'::text)
+         Filter: (country = 'KR'::text)
+         Heap Blocks: exact=31558
+         Buffers: shared hit=12031 read=19573 written=15135
+         ->  Bitmap Index Scan on orders_city_idx  (cost=0.00..502.91 rows=45664 width=0) (actual time=1.890..1.890 rows=50315 loops=1)
+               Index Cond: (city = 'city_kr_3'::text)
+               Buffers: shared read=46
+ Planning:
+   Buffers: shared hit=7 read=1
+ Planning Time: 0.147 ms
+ Execution Time: 83.996 ms
+(14 rows)
+
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=68010.40..68042.20 rows=5 width=12) (actual time=101.641..104.370 rows=5 loops=1)
+   Group Key: c.tier
+   Buffers: shared hit=26844 read=7960 written=6482
+   ->  Sort  (cost=68010.40..68020.99 rows=4233 width=4) (actual time=101.196..102.296 rows=50315 loops=1)
+         Sort Key: c.tier
+         Sort Method: quicksort  Memory: 1537kB
+         Buffers: shared hit=26844 read=7960 written=6482
+         ->  Hash Join  (cost=51388.09..67755.42 rows=4233 width=4) (actual time=41.216..99.383 rows=50315 loops=1)
+               Hash Cond: (c.id = o.customer_id)
+               Buffers: shared hit=26844 read=7960 written=6482
+               ->  Seq Scan on customers c  (cost=0.00..8200.00 rows=500000 width=8) (actual time=0.002..25.719 rows=500000 loops=1)
+                     Buffers: shared hit=3 read=3197 written=2017
+               ->  Hash  (cost=51335.18..51335.18 rows=4233 width=4) (actual time=41.206..41.207 rows=50315 loops=1)
+                     Buckets: 65536 (originally 8192)  Batches: 1 (originally 1)  Memory Usage: 2281kB
+                     Buffers: shared hit=26841 read=4763 written=4465
+                     ->  Bitmap Heap Scan on orders o  (cost=503.97..51335.18 rows=4233 width=4) (actual time=4.223..38.696 rows=50315 loops=1)
+                           Recheck Cond: (city = 'city_kr_3'::text)
+                           Filter: (country = 'KR'::text)
+                           Heap Blocks: exact=31558
+                           Buffers: shared hit=26841 read=4763 written=4465
+                           ->  Bitmap Index Scan on orders_city_idx  (cost=0.00..502.91 rows=45664 width=0) (actual time=1.830..1.830 rows=50315 loops=1)
+                                 Index Cond: (city = 'city_kr_3'::text)
+                                 Buffers: shared read=46 written=27
+ Planning:
+   Buffers: shared hit=44 read=15 written=6
+ Planning Time: 0.330 ms
+ Execution Time: 104.390 ms
+(27 rows)
+
+                                                                                                 QUERY PLAN                                                                                                  
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=26205.69..26208.70 rows=5 width=12) (actual time=33.232..33.492 rows=5 loops=1)
+   Group Key: c.tier
+   Buffers: shared hit=19036 read=3313 written=2483
+   ->  Sort  (cost=26205.69..26206.68 rows=394 width=4) (actual time=33.190..33.285 rows=4548 loops=1)
+         Sort Key: c.tier
+         Sort Method: quicksort  Memory: 193kB
+         Buffers: shared hit=19036 read=3313 written=2483
+         ->  Nested Loop  (cost=10274.93..26188.70 rows=394 width=4) (actual time=14.026..33.024 rows=4548 loops=1)
+               Buffers: shared hit=19036 read=3313 written=2483
+               ->  Bitmap Heap Scan on orders o  (cost=10274.51..23147.34 rows=394 width=4) (actual time=14.007..18.655 rows=4548 loops=1)
+                     Recheck Cond: ((city = 'city_kr_3'::text) AND (created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+                     Filter: (country = 'KR'::text)
+                     Heap Blocks: exact=2888
+                     Buffers: shared hit=2154 read=2003 written=1480
+                     ->  BitmapAnd  (cost=10274.51..10274.51 rows=4255 width=0) (actual time=13.789..13.789 rows=0 loops=1)
+                           Buffers: shared hit=46 read=1223 written=886
+                           ->  Bitmap Index Scan on orders_city_idx  (cost=0.00..502.91 rows=45664 width=0) (actual time=1.645..1.645 rows=50315 loops=1)
+                                 Index Cond: (city = 'city_kr_3'::text)
+                                 Buffers: shared hit=46
+                           ->  Bitmap Index Scan on orders_created_idx  (cost=0.00..9771.15 rows=465872 width=0) (actual time=11.502..11.502 rows=446400 loops=1)
+                                 Index Cond: ((created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+                                 Buffers: shared read=1223 written=886
+               ->  Index Scan using customers_pkey on customers c  (cost=0.42..7.72 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=4548)
+                     Index Cond: (id = o.customer_id)
+                     Buffers: shared hit=16882 read=1310 written=1003
+ Planning:
+   Buffers: shared hit=24
+ Planning Time: 0.110 ms
+ Execution Time: 33.508 ms
+(29 rows)
+
+                                                                                                 QUERY PLAN                                                                                                  
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=26205.69..26208.70 rows=5 width=12) (actual time=16.273..16.542 rows=5 loops=1)
+   Group Key: c.tier
+   Buffers: shared hit=22349
+   ->  Sort  (cost=26205.69..26206.68 rows=394 width=4) (actual time=16.230..16.328 rows=4548 loops=1)
+         Sort Key: c.tier
+         Sort Method: quicksort  Memory: 193kB
+         Buffers: shared hit=22349
+         ->  Nested Loop  (cost=10274.93..26188.70 rows=394 width=4) (actual time=9.371..16.093 rows=4548 loops=1)
+               Buffers: shared hit=22349
+               ->  Bitmap Heap Scan on orders o  (cost=10274.51..23147.34 rows=394 width=4) (actual time=9.367..10.998 rows=4548 loops=1)
+                     Recheck Cond: ((city = 'city_kr_3'::text) AND (created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+                     Filter: (country = 'KR'::text)
+                     Heap Blocks: exact=2888
+                     Buffers: shared hit=4157
+                     ->  BitmapAnd  (cost=10274.51..10274.51 rows=4255 width=0) (actual time=9.139..9.139 rows=0 loops=1)
+                           Buffers: shared hit=1269
+                           ->  Bitmap Index Scan on orders_city_idx  (cost=0.00..502.91 rows=45664 width=0) (actual time=1.663..1.663 rows=50315 loops=1)
+                                 Index Cond: (city = 'city_kr_3'::text)
+                                 Buffers: shared hit=46
+                           ->  Bitmap Index Scan on orders_created_idx  (cost=0.00..9771.15 rows=465872 width=0) (actual time=6.828..6.828 rows=446400 loops=1)
+                                 Index Cond: ((created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+                                 Buffers: shared hit=1223
+               ->  Index Scan using customers_pkey on customers c  (cost=0.42..7.72 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=4548)
+                     Index Cond: (id = o.customer_id)
+                     Buffers: shared hit=18192
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.107 ms
+ Execution Time: 16.557 ms
+(29 rows)
+
+CREATE STATISTICS
+ANALYZE
+                                                                                                    QUERY PLAN                                                                                                     
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=39946.06..39979.59 rows=5 width=12) (actual time=47.854..48.133 rows=5 loops=1)
+   Group Key: c.tier
+   Buffers: shared hit=7357
+   ->  Sort  (cost=39946.06..39957.22 rows=4464 width=4) (actual time=47.813..47.914 rows=4548 loops=1)
+         Sort Key: c.tier
+         Sort Method: quicksort  Memory: 193kB
+         Buffers: shared hit=7357
+         ->  Hash Join  (cost=23305.81..39675.45 rows=4464 width=4) (actual time=11.438..47.655 rows=4548 loops=1)
+               Hash Cond: (c.id = o.customer_id)
+               Buffers: shared hit=7357
+               ->  Seq Scan on customers c  (cost=0.00..8200.00 rows=500000 width=8) (actual time=0.002..16.395 rows=500000 loops=1)
+                     Buffers: shared hit=3200
+               ->  Hash  (cost=23250.01..23250.01 rows=4464 width=4) (actual time=11.432..11.433 rows=4548 loops=1)
+                     Buckets: 8192  Batches: 1  Memory Usage: 224kB
+                     Buffers: shared hit=4157
+                     ->  Bitmap Heap Scan on orders o  (cost=9859.70..23250.01 rows=4464 width=4) (actual time=9.410..11.222 rows=4548 loops=1)
+                           Recheck Cond: ((city = 'city_kr_3'::text) AND (created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+                           Filter: (country = 'KR'::text)
+                           Heap Blocks: exact=2888
+                           Buffers: shared hit=4157
+                           ->  BitmapAnd  (cost=9859.70..9859.70 rows=4464 width=0) (actual time=9.187..9.187 rows=0 loops=1)
+                                 Buffers: shared hit=1269
+                                 ->  Bitmap Index Scan on orders_city_idx  (cost=0.00..553.92 rows=50332 width=0) (actual time=1.618..1.618 rows=50315 loops=1)
+                                       Index Cond: (city = 'city_kr_3'::text)
+                                       Buffers: shared hit=46
+                                 ->  Bitmap Index Scan on orders_created_idx  (cost=0.00..9303.29 rows=443486 width=0) (actual time=6.912..6.912 rows=446400 loops=1)
+                                       Index Cond: ((created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+                                       Buffers: shared hit=1223
+ Planning:
+   Buffers: shared hit=76 read=5
+ Planning Time: 0.184 ms
+ Execution Time: 48.149 ms
+(32 rows)
+
+                                                                                                    QUERY PLAN                                                                                                     
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=39946.06..39979.59 rows=5 width=12) (actual time=48.049..48.314 rows=5 loops=1)
+   Group Key: c.tier
+   Buffers: shared hit=7357
+   ->  Sort  (cost=39946.06..39957.22 rows=4464 width=4) (actual time=48.005..48.107 rows=4548 loops=1)
+         Sort Key: c.tier
+         Sort Method: quicksort  Memory: 193kB
+         Buffers: shared hit=7357
+         ->  Hash Join  (cost=23305.81..39675.45 rows=4464 width=4) (actual time=11.429..47.849 rows=4548 loops=1)
+               Hash Cond: (c.id = o.customer_id)
+               Buffers: shared hit=7357
+               ->  Seq Scan on customers c  (cost=0.00..8200.00 rows=500000 width=8) (actual time=0.002..16.471 rows=500000 loops=1)
+                     Buffers: shared hit=3200
+               ->  Hash  (cost=23250.01..23250.01 rows=4464 width=4) (actual time=11.422..11.424 rows=4548 loops=1)
+                     Buckets: 8192  Batches: 1  Memory Usage: 224kB
+                     Buffers: shared hit=4157
+                     ->  Bitmap Heap Scan on orders o  (cost=9859.70..23250.01 rows=4464 width=4) (actual time=9.408..11.228 rows=4548 loops=1)
+                           Recheck Cond: ((city = 'city_kr_3'::text) AND (created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+                           Filter: (country = 'KR'::text)
+                           Heap Blocks: exact=2888
+                           Buffers: shared hit=4157
+                           ->  BitmapAnd  (cost=9859.70..9859.70 rows=4464 width=0) (actual time=9.163..9.164 rows=0 loops=1)
+                                 Buffers: shared hit=1269
+                                 ->  Bitmap Index Scan on orders_city_idx  (cost=0.00..553.92 rows=50332 width=0) (actual time=1.643..1.643 rows=50315 loops=1)
+                                       Index Cond: (city = 'city_kr_3'::text)
+                                       Buffers: shared hit=46
+                                 ->  Bitmap Index Scan on orders_created_idx  (cost=0.00..9303.29 rows=443486 width=0) (actual time=6.842..6.842 rows=446400 loops=1)
+                                       Index Cond: ((created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+                                       Buffers: shared hit=1223
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.114 ms
+ Execution Time: 48.340 ms
+(32 rows)
+
+     dependencies     
+----------------------
+ {"4 => 5": 1.000000}
+(1 row)
+
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Aggregate  (cost=52338.70..52338.71 rows=1 width=8)
+   ->  Bitmap Heap Scan on orders  (cost=566.51..52212.87 rows=50332 width=0)
+         Recheck Cond: (city = 'city_kr_3'::text)
+         Filter: (country = 'KR'::text)
+         ->  Bitmap Index Scan on orders_city_idx  (cost=0.00..553.92 rows=50332 width=0)
+               Index Cond: (city = 'city_kr_3'::text)
+(6 rows)
+
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Aggregate  (cost=52200.29..52200.30 rows=1 width=8)
+   ->  Bitmap Heap Scan on orders  (cost=553.92..52200.28 rows=1 width=0)
+         Recheck Cond: (city = 'city_kr_3'::text)
+         Filter: (country = 'US'::text)
+         ->  Bitmap Index Scan on orders_city_idx  (cost=0.00..553.92 rows=50332 width=0)
+               Index Cond: (city = 'city_kr_3'::text)
+(6 rows)
+

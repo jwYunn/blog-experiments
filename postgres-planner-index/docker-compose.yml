@@ -1,0 +1,14 @@
+# 글의 실험 환경과 같은 설정 (PostgreSQL 16, shared_buffers 256MB, JIT off)
+services:
+  pg:
+    image: postgres:16
+    shm_size: 1g                # 기본 64MB면 VACUUM이 "No space left on device"로 실패한다
+    environment:
+      POSTGRES_PASSWORD: postgres
+      PGUSER: postgres            # 컨테이너 안 psql의 기본 접속 사용자
+    ports:
+      - "${PG_PORT:-5433}:5432"   # 5433이 사용 중이면 PG_PORT=5434 docker compose up -d
+    volumes:
+      - ./:/work:ro               # 이 폴더의 SQL 파일을 컨테이너 안에서 /work로 읽는다
+    working_dir: /work
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "jit=off"]

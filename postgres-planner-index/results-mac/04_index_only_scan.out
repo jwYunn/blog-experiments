@@ -1,0 +1,84 @@
+CREATE EXTENSION
+ALTER TABLE
+SET
+ all_visible | all_frozen 
+-------------+------------
+       46729 |          0
+(1 row)
+
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5961.29..5961.30 rows=1 width=8) (actual time=20.855..20.856 rows=1 loops=1)
+   Buffers: shared hit=47612 read=284
+   ->  Index Only Scan using orders_customer_idx on orders  (cost=0.43..5354.18 rows=242843 width=0) (actual time=0.019..13.380 rows=249777 loops=1)
+         Index Cond: (customer_id <= 25000)
+         Heap Fetches: 0
+         Buffers: shared hit=47612 read=284
+ Planning:
+   Buffers: shared hit=83 read=20
+ Planning Time: 0.251 ms
+ Execution Time: 20.872 ms
+(10 rows)
+
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5961.29..5961.30 rows=1 width=8) (actual time=17.366..17.367 rows=1 loops=1)
+   Buffers: shared hit=47896
+   ->  Index Only Scan using orders_customer_idx on orders  (cost=0.43..5354.18 rows=242843 width=0) (actual time=0.009..10.952 rows=249777 loops=1)
+         Index Cond: (customer_id <= 25000)
+         Heap Fetches: 0
+         Buffers: shared hit=47896
+ Planning Time: 0.042 ms
+ Execution Time: 17.378 ms
+(8 rows)
+
+UPDATE 250000
+ all_visible | all_frozen 
+-------------+------------
+           0 |          0
+(1 row)
+
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=15556.11..15556.12 rows=1 width=8) (actual time=1029.616..1029.617 rows=1 loops=1)
+   Buffers: shared hit=201009 read=109655 dirtied=49787 written=63568
+   ->  Index Only Scan using orders_customer_idx on orders  (cost=0.43..14918.64 rows=254988 width=0) (actual time=0.017..1022.432 rows=249777 loops=1)
+         Index Cond: (customer_id <= 25000)
+         Heap Fetches: 262143
+         Buffers: shared hit=201009 read=109655 dirtied=49787 written=63568
+ Planning Time: 0.028 ms
+ Execution Time: 1029.627 ms
+(8 rows)
+
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=15556.11..15556.12 rows=1 width=8) (actual time=228.989..228.990 rows=1 loops=1)
+   Buffers: shared hit=221960 read=88704 written=4469
+   ->  Index Only Scan using orders_customer_idx on orders  (cost=0.43..14918.64 rows=254988 width=0) (actual time=0.014..223.194 rows=249777 loops=1)
+         Index Cond: (customer_id <= 25000)
+         Heap Fetches: 262143
+         Buffers: shared hit=221960 read=88704 written=4469
+ Planning Time: 0.045 ms
+ Execution Time: 229.005 ms
+(8 rows)
+
+VACUUM
+ all_visible | all_frozen 
+-------------+------------
+       49066 |        163
+(1 row)
+
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5961.29..5961.30 rows=1 width=8) (actual time=17.181..17.182 rows=1 loops=1)
+   Buffers: shared hit=48274 read=258
+   ->  Index Only Scan using orders_customer_idx on orders  (cost=0.43..5354.18 rows=242843 width=0) (actual time=0.032..11.067 rows=249777 loops=1)
+         Index Cond: (customer_id <= 25000)
+         Heap Fetches: 0
+         Buffers: shared hit=48274 read=258
+ Planning:
+   Buffers: shared hit=31 read=1
+ Planning Time: 0.131 ms
+ Execution Time: 17.201 ms
+(10 rows)
+

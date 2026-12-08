@@ -1,0 +1,22 @@
+DROP TABLE
+CREATE TABLE
+ setseed 
+---------
+ 
+(1 row)
+
+INSERT 0 5000000
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+VACUUM
+ relpages |  reltuples   
+----------+--------------
+    46729 | 5.000003e+06
+(1 row)
+
+ pg_size_pretty 
+----------------
+ 365 MB
+(1 row)
+

@@ -1,0 +1,74 @@
+SET
+  count  
+---------
+ 5000000
+(1 row)
+
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..109229.04 rows=4504169 width=46) (actual time=0.007..232.151 rows=4499485 loops=1)
+   Filter: (status = 'delivered'::text)
+   Rows Removed by Filter: 500515
+   Buffers: shared hit=28361 read=18368
+ Planning:
+   Buffers: shared hit=12 read=6
+ Planning Time: 0.085 ms
+ Execution Time: 309.199 ms
+(8 rows)
+
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using orders_status_idx on orders  (cost=0.43..231.62 rows=167 width=46) (actual time=0.154..0.829 rows=535 loops=1)
+   Index Cond: (status = 'refunded'::text)
+   Buffers: shared hit=334 read=202
+ Planning Time: 0.044 ms
+ Execution Time: 0.844 ms
+(5 rows)
+
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using orders_status_idx on orders  (cost=0.43..44941.90 rows=50833 width=46) (actual time=0.010..61.701 rows=49211 loops=1)
+   Index Cond: (status = 'cancelled'::text)
+   Buffers: shared hit=2015 read=28708
+ Planning Time: 0.017 ms
+ Execution Time: 62.552 ms
+(5 rows)
+
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=1664.60..50251.94 rows=148667 width=46) (actual time=6.939..77.361 rows=149984 loops=1)
+   Recheck Cond: (status = 'pending'::text)
+   Heap Blocks: exact=44954
+   Buffers: shared hit=7610 read=37474
+   ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..1627.43 rows=148667 width=0) (actual time=3.554..3.554 rows=149984 loops=1)
+         Index Cond: (status = 'pending'::text)
+         Buffers: shared hit=3 read=127
+ Planning Time: 0.029 ms
+ Execution Time: 80.028 ms
+(9 rows)
+
+SET
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=50391.74..153422.85 rows=4504169 width=46) (actual time=39.592..266.198 rows=4499485 loops=1)
+   Recheck Cond: (status = 'delivered'::text)
+   Heap Blocks: exact=46729
+   Buffers: shared read=50577
+   ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..49265.70 rows=4504169 width=0) (actual time=35.936..35.937 rows=4499485 loops=1)
+         Index Cond: (status = 'delivered'::text)
+         Buffers: shared read=3848
+ Planning Time: 0.028 ms
+ Execution Time: 342.346 ms
+(9 rows)
+
+SET
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using orders_status_idx on orders  (cost=0.43..184299.69 rows=4504169 width=46) (actual time=0.021..248.672 rows=4499485 loops=1)
+   Index Cond: (status = 'delivered'::text)
+   Buffers: shared read=50577
+ Planning Time: 0.038 ms
+ Execution Time: 325.785 ms
+(5 rows)
+
+RESET

@@ -1,0 +1,13 @@
+0.0002%	chosen=Index Scan	Seq:109229/128.5ms	Index:49/0.0ms	Bitmap:48/0.1ms
+0.0004%	chosen=Bitmap Heap Scan	Seq:109229/130.5ms	Index:89/0.1ms	Bitmap:88/0.1ms
+0.001%	chosen=Bitmap Heap Scan	Seq:109229/126.2ms	Index:209/0.1ms	Bitmap:205/0.1ms
+0.002%	chosen=Bitmap Heap Scan	Seq:109229/128.4ms	Index:410/0.3ms	Bitmap:397/0.3ms
+0.004%	chosen=Bitmap Heap Scan	Seq:109230/132.3ms	Index:816/0.4ms	Bitmap:777/0.5ms
+0.01%	chosen=Bitmap Heap Scan	Seq:109230/130.7ms	Index:2018/1.2ms	Bitmap:1864/1.0ms
+0.02%	chosen=Bitmap Heap Scan	Seq:109232/127.2ms	Index:4013/1.8ms	Bitmap:3579/1.9ms
+0.2%	chosen=Bitmap Heap Scan	Seq:109254/130.5ms	Index:36585/9.3ms	Bitmap:24598/9.8ms
+30%	chosen=Bitmap Heap Scan	Seq:112948/208.9ms	Index:223413/1151.6ms	Bitmap:87318/250.7ms
+35%	chosen=Bitmap Heap Scan	Seq:113583/223.6ms	Index:229648/1350.2ms	Bitmap:94251/278.1ms
+40%	chosen=Bitmap Heap Scan	Seq:114222/237.8ms	Index:235921/1533.6ms	Bitmap:101228/294.8ms
+45%	chosen=Bitmap Heap Scan	Seq:114867/247.7ms	Index:242243/1708.6ms	Bitmap:108259/322.9ms
+50%	chosen=Seq Scan	Seq:115475/261.9ms	Index:248216/1959.8ms	Bitmap:114901/345.7ms

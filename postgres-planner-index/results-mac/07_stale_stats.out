@@ -1,0 +1,83 @@
+SET
+DROP INDEX
+psql:07_stale_stats.sql:3: NOTICE:  index "orders_status_created_idx" does not exist, skipping
+DROP INDEX
+psql:07_stale_stats.sql:3: NOTICE:  index "orders_created_status_idx" does not exist, skipping
+VACUUM
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=658.28..658.29 rows=1 width=8) (actual time=1.089..1.090 rows=1 loops=1)
+   Buffers: shared hit=265 read=271
+   ->  Index Scan using orders_status_idx on orders  (cost=0.43..657.03 rows=500 width=4) (actual time=0.122..1.064 rows=535 loops=1)
+         Index Cond: (status = 'refunded'::text)
+         Buffers: shared hit=265 read=271
+ Planning:
+   Buffers: shared hit=64 read=1
+ Planning Time: 0.099 ms
+ Execution Time: 1.107 ms
+(9 rows)
+
+UPDATE 1000473
+VACUUM
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=658.96..658.97 rows=1 width=8) (actual time=176.314..176.315 rows=1 loops=1)
+   Buffers: shared hit=603 read=54127 written=13169
+   ->  Index Scan using orders_status_idx on orders  (cost=0.43..657.71 rows=500 width=4) (actual time=0.062..138.296 rows=1000904 loops=1)
+         Index Cond: (status = 'refunded'::text)
+         Buffers: shared hit=603 read=54127 written=13169
+ Planning:
+   Buffers: shared hit=37 read=2
+ Planning Time: 0.446 ms
+ Execution Time: 176.326 ms
+(9 rows)
+
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=658.96..658.97 rows=1 width=8) (actual time=140.040..140.040 rows=1 loops=1)
+   Buffers: shared hit=1 read=54729 written=58
+   ->  Index Scan using orders_status_idx on orders  (cost=0.43..657.71 rows=500 width=4) (actual time=0.089..104.093 rows=1000904 loops=1)
+         Index Cond: (status = 'refunded'::text)
+         Buffers: shared hit=1 read=54729 written=58
+ Planning Time: 0.043 ms
+ Execution Time: 140.052 ms
+(7 rows)
+
+ANALYZE
+                most_common_vals                |                    most_common_freqs                    
+------------------------------------------------+---------------------------------------------------------
+ {delivered,refunded,shipped,pending,cancelled} | {0.7188333,0.2031,0.046833333,0.023666667,0.0075666667}
+(1 row)
+
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=83617.00..83617.01 rows=1 width=8) (actual time=166.475..166.476 rows=1 loops=1)
+   Buffers: shared hit=785 read=53945 written=2
+   ->  Bitmap Heap Scan on orders  (cost=12311.13..81079.36 rows=1015058 width=4) (actual time=16.273..131.460 rows=1000904 loops=1)
+         Recheck Cond: (status = 'refunded'::text)
+         Heap Blocks: exact=53761
+         Buffers: shared hit=785 read=53945 written=2
+         ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..12057.37 rows=1015058 width=0) (actual time=11.790..11.790 rows=1000904 loops=1)
+               Index Cond: (status = 'refunded'::text)
+               Buffers: shared hit=785 read=184
+ Planning:
+   Buffers: shared hit=45 read=5
+ Planning Time: 0.066 ms
+ Execution Time: 166.675 ms
+(13 rows)
+
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=83617.00..83617.01 rows=1 width=8) (actual time=165.413..165.414 rows=1 loops=1)
+   Buffers: shared read=54730 written=8
+   ->  Bitmap Heap Scan on orders  (cost=12311.13..81079.36 rows=1015058 width=4) (actual time=16.243..128.871 rows=1000904 loops=1)
+         Recheck Cond: (status = 'refunded'::text)
+         Heap Blocks: exact=53761
+         Buffers: shared read=54730 written=8
+         ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..12057.37 rows=1015058 width=0) (actual time=11.755..11.755 rows=1000904 loops=1)
+               Index Cond: (status = 'refunded'::text)
+               Buffers: shared read=969
+ Planning Time: 0.036 ms
+ Execution Time: 165.424 ms
+(11 rows)
+

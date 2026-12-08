@@ -1,0 +1,78 @@
+SET
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+          relname          | pg_size_pretty 
+---------------------------+----------------
+ orders_city_idx           | 34 MB
+ orders_created_idx        | 107 MB
+ orders_created_status_idx | 189 MB
+ orders_customer_idx       | 44 MB
+ orders_status_created_idx | 190 MB
+ orders_status_idx         | 35 MB
+(6 rows)
+
+BEGIN
+DROP INDEX
+DROP INDEX
+DROP INDEX
+                                                                                          QUERY PLAN                                                                                           
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=565.08..565.09 rows=1 width=8) (actual time=1.436..1.437 rows=1 loops=1)
+   Buffers: shared hit=1269 read=54
+   ->  Index Only Scan using orders_status_created_idx on orders  (cost=0.43..533.42 rows=12666 width=0) (actual time=0.075..1.107 rows=13398 loops=1)
+         Index Cond: ((status = 'pending'::text) AND (created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+         Heap Fetches: 0
+         Buffers: shared hit=1269 read=54
+ Planning:
+   Buffers: shared hit=34 read=5
+ Planning Time: 0.150 ms
+ Execution Time: 1.445 ms
+(10 rows)
+
+                                                                                          QUERY PLAN                                                                                           
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=565.08..565.09 rows=1 width=8) (actual time=1.162..1.162 rows=1 loops=1)
+   Buffers: shared hit=1323
+   ->  Index Only Scan using orders_status_created_idx on orders  (cost=0.43..533.42 rows=12666 width=0) (actual time=0.009..0.838 rows=13398 loops=1)
+         Index Cond: ((status = 'pending'::text) AND (created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone))
+         Heap Fetches: 0
+         Buffers: shared hit=1323
+ Planning Time: 0.016 ms
+ Execution Time: 1.166 ms
+(8 rows)
+
+ROLLBACK
+BEGIN
+DROP INDEX
+DROP INDEX
+DROP INDEX
+                                                                                          QUERY PLAN                                                                                           
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=14264.10..14264.11 rows=1 width=8) (actual time=11.761..11.761 rows=1 loops=1)
+   Buffers: shared hit=1269 read=2158
+   ->  Index Only Scan using orders_created_status_idx on orders  (cost=0.43..14232.43 rows=12666 width=0) (actual time=0.014..11.453 rows=13398 loops=1)
+         Index Cond: ((created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone) AND (status = 'pending'::text))
+         Heap Fetches: 0
+         Buffers: shared hit=1269 read=2158
+ Planning:
+   Buffers: shared hit=18 read=1
+ Planning Time: 0.037 ms
+ Execution Time: 11.768 ms
+(10 rows)
+
+                                                                                          QUERY PLAN                                                                                           
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=14264.10..14264.11 rows=1 width=8) (actual time=7.477..7.477 rows=1 loops=1)
+   Buffers: shared hit=3427
+   ->  Index Only Scan using orders_created_status_idx on orders  (cost=0.43..14232.43 rows=12666 width=0) (actual time=0.007..7.161 rows=13398 loops=1)
+         Index Cond: ((created_at >= '2024-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2024-04-01 00:00:00+00'::timestamp with time zone) AND (status = 'pending'::text))
+         Heap Fetches: 0
+         Buffers: shared hit=3427
+ Planning Time: 0.038 ms
+ Execution Time: 7.484 ms
+(8 rows)
+
+ROLLBACK
+DROP INDEX
+DROP INDEX
