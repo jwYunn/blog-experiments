@@ -1,4 +1,4 @@
--- 4장 (3), 5장 (2): 상관관계 있는 컬럼과 CREATE STATISTICS
+-- Section 4 (3), Section 5 (2): correlated columns and CREATE STATISTICS
 SET max_parallel_workers_per_gather = 0;
 DROP TABLE IF EXISTS customers;
 CREATE TABLE customers AS SELECT g AS id, 'name_' || g AS name, (random()*4)::int AS tier FROM generate_series(1,500000) g;

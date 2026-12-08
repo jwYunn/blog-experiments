@@ -1,4 +1,4 @@
--- 500만 건 합성 주문 데이터 생성 (글 1장)
+-- Generate 5M synthetic orders (post section 1)
 DROP TABLE IF EXISTS orders;
 CREATE TABLE orders (
   id          bigint PRIMARY KEY,

@@ -1,12 +1,12 @@
-"""3장 (4), 5장 (4): customer_id 범위를 넓혀 가며 Seq / Index / Bitmap 계획을 강제로 돌려 비교한다.
+"""Section 3 (4), Section 5 (4): widen the customer_id range and compare forced Seq / Index / Bitmap plans.
 
-사용법: python3 03_sweep_plans.py            # random_page_cost 기본값(4.0)
-        python3 03_sweep_plans.py 1.1        # random_page_cost = 1.1
-출력: 조회 비율, 플래너가 고른 계획, 각 계획의 예상 cost / 실행 시간
+Usage: python3 03_sweep_plans.py            # default random_page_cost (4.0)
+       python3 03_sweep_plans.py 1.1        # random_page_cost = 1.1
+Output: fraction read, the plan the planner chose, and estimated cost / execution time of each plan
 """
 import json, os, shlex, subprocess, sys
 
-# 로컬 psql 대신 컨테이너 안의 psql을 쓰려면:
+# To use the psql inside the container instead of a local one:
 #   PSQL="docker compose exec -T pg psql -U postgres" python3 ...
 PSQL = shlex.split(os.environ.get("PSQL", "psql"))
 
@@ -32,7 +32,7 @@ for hi in [1, 2, 5, 10, 20, 50, 100, 1000, 150000, 175000, 200000, 225000, 25000
     sql = f"SELECT sum(amount) FROM orders WHERE customer_id <= {hi}"
     cells = []
     for name, force in FORCE.items():
-        explain(sql, force)  # 캐시 워밍
+        explain(sql, force)  # warm the cache
         p = explain(sql, force)
         node = p["Plan"]["Plans"][0]["Node Type"]
         if name == "chosen":
